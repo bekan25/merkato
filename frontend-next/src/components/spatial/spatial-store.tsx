@@ -5,11 +5,11 @@ import { Float, ContactShadows, Environment, OrbitControls, Sparkles } from "@re
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowDownRight, ArrowRight, AudioWaveform, BadgeCheck, Check, ChevronDown,
-  Command, Heart, Languages, Menu, Minus, Plus, Search, ShieldCheck,
+  Heart, Languages, Menu, Minus, Plus, Search, ShieldCheck,
   ShoppingBag, Sparkles as SparklesIcon, Truck, X, Zap
 } from "lucide-react";
 import { Suspense, useMemo, useRef, useState } from "react";
-import type { Mesh } from "three";
+import type { Group } from "three";
 
 export type SpatialProduct = {
   id: number;
@@ -37,7 +37,7 @@ const sampleProducts: SpatialProduct[] = [
 ];
 
 function ProductArtifact() {
-  const group = useRef<Mesh>(null);
+  const group = useRef<Group>(null);
   useFrame((state, delta) => {
     if (group.current) {
       group.current.rotation.y += delta * 0.22;
@@ -121,7 +121,7 @@ export function BentoProductCard({ product, index, onAdd, onQuickView }: {
 }) {
   const [liked, setLiked] = useState(false);
   const [variant, setVariant] = useState("Standard");
-  const available = (product.stockQuantity ?? 0) > 0;
+  const available = product.stockQuantity === undefined || product.stockQuantity > 0;
   return (
     <motion.article layout initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={{ delay: index * 0.055, duration: 0.5 }} whileHover={{ y: -7 }} className="spatial-product-card">
       <div className="product-visual" onClick={() => onQuickView(product)}>
@@ -132,7 +132,7 @@ export function BentoProductCard({ product, index, onAdd, onQuickView }: {
         <button className="quick-view" onClick={(event) => { event.stopPropagation(); onQuickView(product); }}>QUICK VIEW <ArrowDownRight size={13}/></button>
       </div>
       <div className="product-info">
-        <div className="flex items-center justify-between gap-2"><span className="product-category">{product.category}</span><span className={`stock-indicator ${available ? "" : "out"}`}><i/>{available ? `${product.stockQuantity} AVAILABLE` : "CHECK STOCK"}</span></div>
+        <div className="flex items-center justify-between gap-2"><span className="product-category">{product.category}</span><span className={`stock-indicator ${available ? "" : "out"}`}><i/>{product.stockQuantity === undefined ? "STOCK CHECK" : available ? `${product.stockQuantity} AVAILABLE` : "OUT OF STOCK"}</span></div>
         <h3>{product.name}</h3>
         <p className="product-location">{product.location} <span>·</span> {product.sellerVerified ? <><BadgeCheck size={12}/> VERIFIED SELLER</> : "LOCAL SELLER"}</p>
         <div className="product-buy-row"><strong>{money(product.priceEtb)}</strong><div className="flex items-center gap-2"><select aria-label="Product variant" value={variant} onChange={(e) => setVariant(e.target.value)}><option>Standard</option><option>Gift option</option></select><button className="add-button" onClick={() => onAdd(product)} disabled={!available} aria-label={`Add ${product.name} to cart`}><Plus size={17}/></button></div></div>
@@ -171,7 +171,7 @@ export function SpatialCartDrawer({ open, lines, onClose, onQuantity, onCheckout
   );
 }
 
-export function SpatialStorefront({ products }: { products: SpatialProduct[] }) {
+export function SpatialStorefront({ products, isPreview = false }: { products: SpatialProduct[]; isPreview?: boolean }) {
   const [cart, setCart] = useState<CartLine[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -205,7 +205,7 @@ export function SpatialStorefront({ products }: { products: SpatialProduct[] }) 
       <SpatialNavbar cartCount={cartCount}/>
       <HolographicHero onExplore={() => document.getElementById("discover")?.scrollIntoView({ behavior: "smooth" })}/>
       <section id="discover" className="discovery-section">
-        <div className="section-heading"><div><span className="eyebrow">01 — THE OPEN MARKET</span><h2>Find your <em>frequency.</em></h2><p>Objects, makers and ideas from across Ethiopia.</p></div><div className="market-status"><span className="live-pulse"/> LIVE CATALOGUE <b>{products.length.toString().padStart(2, "0")} OBJECTS</b></div></div>
+        <div className="section-heading"><div><span className="eyebrow">01 — THE OPEN MARKET</span><h2>Find your <em>frequency.</em></h2><p>Objects, makers and ideas from across Ethiopia.</p></div><div className="market-status"><span className="live-pulse"/> {isPreview ? "PREVIEW CATALOGUE" : "LIVE CATALOGUE"} <b>{products.length.toString().padStart(2, "0")} OBJECTS</b></div></div>
         <div className="discovery-toolbar"><div className="category-pills">{categories.map((category) => <button key={category} onClick={() => setActiveCategory(category)} className={activeCategory === category ? "active" : ""}>{category}</button>)}</div><span className="results-count">{visibleProducts.length} RESULTS <span>↘</span></span></div>
         {visibleProducts.length ? <div className="spatial-product-grid">{visibleProducts.map((product, index) => <BentoProductCard key={product.id} product={product} index={index} onAdd={addToCart} onQuickView={setQuickProduct}/>)}</div> : <div className="empty-results"><Search size={24}/><h3>No matching objects found.</h3><p>Try another phrase, mood or category.</p><button onClick={() => { setQuery(""); setSubmittedQuery(""); setMood("All signals"); setActiveCategory("All"); }}>Reset discovery</button></div>}
       </section>
@@ -214,7 +214,7 @@ export function SpatialStorefront({ products }: { products: SpatialProduct[] }) 
       <NeuralSearchDock query={query} setQuery={setQuery} mood={mood} setMood={setMood} onSearch={() => setSubmittedQuery(query.trim())}/>
       <button className="floating-cart" onClick={() => setCartOpen(true)} aria-label={`Open cart, ${cartCount} items`}><ShoppingBag size={19}/><span>{cartCount}</span></button>
       <SpatialCartDrawer open={cartOpen} lines={cart} onClose={() => setCartOpen(false)} onQuantity={quantityChange} onCheckout={() => { window.location.href = "/cart"; }}/>
-      <AnimatePresence>{quickProduct && <motion.div className="quick-modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setQuickProduct(null)}><motion.div className="quick-modal" initial={{ opacity: 0, scale: 0.92, y: 18 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96 }} onClick={(event) => event.stopPropagation()}><button className="cart-close" onClick={() => setQuickProduct(null)} aria-label="Close quick view"><X/></button><div className="quick-modal-image">{quickProduct.imageUrl ? <img src={quickProduct.imageUrl} alt={quickProduct.name}/> : quickProduct.emoji || "✧"}</div><div className="quick-modal-copy"><span className="eyebrow">{quickProduct.category} / OBJECT DETAIL</span><h2>{quickProduct.name}</h2><p>{quickProduct.description || "Discover this item from a local MERKATO seller."}</p><span className="quick-modal-location">{quickProduct.location} · {quickProduct.sellerVerified ? "Verified seller" : "Local seller"}</span><strong>{money(quickProduct.priceEtb)}</strong><button className="checkout-cta" disabled={(quickProduct.stockQuantity ?? 0) <= 0} onClick={() => { addToCart(quickProduct); setQuickProduct(null); }}>Add to cart <Plus size={17}/></button></div></motion.div></motion.div>}</AnimatePresence>
+      <AnimatePresence>{quickProduct && <motion.div className="quick-modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setQuickProduct(null)}><motion.div className="quick-modal" initial={{ opacity: 0, scale: 0.92, y: 18 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96 }} onClick={(event) => event.stopPropagation()}><button className="cart-close" onClick={() => setQuickProduct(null)} aria-label="Close quick view"><X/></button><div className="quick-modal-image">{quickProduct.imageUrl ? <img src={quickProduct.imageUrl} alt={quickProduct.name}/> : quickProduct.emoji || "✧"}</div><div className="quick-modal-copy"><span className="eyebrow">{quickProduct.category} / OBJECT DETAIL</span><h2>{quickProduct.name}</h2><p>{quickProduct.description || "Discover this item from a local MERKATO seller."}</p><span className="quick-modal-location">{quickProduct.location} · {quickProduct.sellerVerified ? "Verified seller" : "Local seller"}</span><strong>{money(quickProduct.priceEtb)}</strong><button className="checkout-cta" disabled={quickProduct.stockQuantity !== undefined && quickProduct.stockQuantity <= 0} onClick={() => { addToCart(quickProduct); setQuickProduct(null); }}>Add to cart <Plus size={17}/></button></div></motion.div></motion.div>}</AnimatePresence>
       <AnimatePresence>{notice && <motion.div className="spatial-toast" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }}><Check size={15}/>{notice}</motion.div>}</AnimatePresence>
     </main>
   );
