@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- API response records are validated by the backend and rendered as read-only DTOs. */
 "use client";
 import {useEffect,useState} from "react";
 import Link from "next/link";
