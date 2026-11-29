@@ -5,7 +5,7 @@ import { ShoppingBag, Package, ShieldCheck, ArrowRight, RefreshCw, Truck, Users 
 
 type Activity = { id:number; orderNumber?:string; productTitle?:string; totalAmountEtb?:number; paymentStatus?:string; deliveryStatus?:string; createdAt?:string; status?:string; deliveryId?:number; displayName?:string; code?:string; agreedFeeEtb?:number; acceptedAt?:string };
 type User = { fullName?:string; role?:string };
-type Summary = { totalUsers?:number; totalProducts?:number; totalOrders?:number; grossOrderValueEtb?:number; productCount?:number; activeProductCount?:number; orderCount?:number; monthlyOrderCount?:number; grossOrderValueEtbMerchant?:number };
+type Summary = { totalUsers?:number; totalProducts?:number; totalOrders?:number; grossOrderValueEtb?:number; productCount?:number; activeProductCount?:number; orderCount?:number; monthlyOrderCount?:number; grossOrderValueEtbMerchant?:number; openDisputes?:number };
 const money=(v:number|undefined)=>new Intl.NumberFormat("en-ET",{style:"currency",currency:"ETB",maximumFractionDigits:0}).format(v||0);
 const roleLinks:Record<string,{href:string;label:string}[]>={BUYER:[{href:"/shop",label:"Shop products"},{href:"/account",label:"Account & addresses"},{href:"/cart",label:"Shopping cart"}],MERCHANT:[{href:"/merchant",label:"Merchant workspace"},{href:"/merchant/payment-settings",label:"Payment accounts"},{href:"/merchant/delivery",label:"Delivery dispatch"}],ADMIN:[{href:"/admin",label:"Admin console"},{href:"/admin/operations",label:"Operations"},{href:"/admin/payments",label:"Payment reviews"}],COURIER:[{href:"/delivery-partner",label:"Delivery partner workspace"}]};
 export default function DashboardPage(){
@@ -18,11 +18,20 @@ export default function DashboardPage(){
   const role=(parsed.role||"BUYER").toUpperCase();
   const endpoint=role==="MERCHANT"?"/orders/merchant":role==="ADMIN"?"/analytics/admin":role==="COURIER"?"/v1/delivery/assignments/mine":"/orders/mine";
   try{
-   const response=await fetch("/api"+endpoint,{headers:{Authorization:"Bearer "+token,Accept:"application/json"},cache:"no-store"});
-   const data=await response.json().catch(()=>({}));
-   if(!response.ok)throw new Error(data.message||"Could not load your workspace ("+response.status+").");
-   if(role==="ADMIN"){setSummary(data);setRows([]);}
-   else {setSummary(null);setRows(Array.isArray(data)?data:Array.isArray(data.items)?data.items:[]);}
+   const headers={Authorization:"Bearer "+token,Accept:"application/json"};
+   if(role==="MERCHANT"){
+    const [ordersResponse,analyticsResponse]=await Promise.all([fetch("/api/orders/merchant",{headers,cache:"no-store"}),fetch("/api/analytics/merchant",{headers,cache:"no-store"})]);
+    const [ordersData,analyticsData]=await Promise.all([ordersResponse.json().catch(()=>[]),analyticsResponse.json().catch(()=>({}))]);
+    if(!ordersResponse.ok)throw new Error(ordersData.message||"Could not load merchant orders ("+ordersResponse.status+").");
+    if(!analyticsResponse.ok)throw new Error(analyticsData.message||"Could not load merchant analytics ("+analyticsResponse.status+").");
+    setSummary(analyticsData);setRows(Array.isArray(ordersData)?ordersData:[]);
+   }else{
+    const response=await fetch("/api"+endpoint,{headers,cache:"no-store"});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.message||"Could not load your workspace ("+response.status+").");
+    if(role==="ADMIN"){setSummary(data);setRows([]);}
+    else {setSummary(null);setRows(Array.isArray(data)?data:Array.isArray(data.items)?data.items:[]);}
+   }
   }catch(e){setError(e instanceof Error?e.message:"Workspace request failed.");}
   finally{setLoading(false);}
  }
