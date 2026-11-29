@@ -60,8 +60,9 @@ export default function OrderTrackingPage() {
   if (!token) return <main className="grid min-h-screen place-items-center bg-stone-50"><Link href="/login" className="rounded-xl bg-emerald-900 px-5 py-3 font-bold text-white">Sign in to view tracking</Link></main>;
 
   const status = (tracking?.status || "PENDING").toUpperCase();
-  const steps = ["PENDING", "ASSIGNED", "PICKED_UP", "IN_TRANSIT", "DELIVERED"];
-  const activeStep = status === "OUT_FOR_DELIVERY" ? 3 : steps.indexOf(status);
+  const steps = ["CREATED", "ASSIGNED_COURIER", "PICKED_UP", "IN_TRANSIT", "OUT_FOR_DELIVERY", "DELIVERED"];
+  const activeStep = steps.indexOf(status);
+  const attentionStatus = status === "FAILED_DELIVERY" || status === "RETURNED_TO_MERCHANT";
 
   return (
     <main className="min-h-screen bg-[#f4f7f1] px-4 py-9 text-[#18392e]">
@@ -79,9 +80,9 @@ export default function OrderTrackingPage() {
             <div className="mt-6 rounded-2xl bg-[#f4f7f1] p-5">
               <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Current delivery status</p>
               <p className="mt-2 text-2xl font-black">{status.replaceAll("_", " ")}</p>
-              <p className="mt-2 text-sm text-slate-600">{tracking.deliveryAssigned ? "A delivery record is assigned to this order." : "A courier has not yet been assigned. Status will update when dispatch is arranged."}</p>
+              <p className="mt-2 text-sm text-slate-600">{attentionStatus ? "This delivery needs follow-up. Contact the merchant or MERKATO support for the next step." : tracking.deliveryAssigned ? "A delivery record is assigned to this order." : "A courier has not yet been assigned. Status will update when dispatch is arranged."}</p>
             </div>
-            <ol className="mt-7 grid gap-3 sm:grid-cols-5">
+            <ol className="mt-7 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
               {steps.map((step, index) => {
                 const complete = status === "DELIVERED" || (activeStep >= 0 && index <= activeStep);
                 return <li key={step} className="flex items-center gap-3 sm:block">
