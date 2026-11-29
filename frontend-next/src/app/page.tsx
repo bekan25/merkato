@@ -16,5 +16,5 @@ export default async function HomePage() {
     // The storefront remains browsable in preview mode when the live API is unavailable.
   }
   const catalogue = products.length ? products : sampleProducts;
-  return <SpatialStorefront products={catalogue} />;
+  return <SpatialStorefront products={catalogue} isPreview={!products.length} />;
 }
