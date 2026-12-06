@@ -15,3 +15,15 @@ export async function getProducts(options: { search?: string; category?: string;
   if (!response.ok) throw new Error("Product discovery failed (" + response.status + ")");
   return response.json() as Promise<ProductDiscoveryResponse>;
 }
+
+
+export async function getProduct(id: number): Promise<import("@/lib/types").MerkatoProduct | null> {
+  if (!Number.isSafeInteger(id) || id < 1) return null;
+  const response = await fetch(API_BASE + "/products/" + id, {
+    headers: { Accept: "application/json" },
+    cache: "no-store",
+  });
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error("Product details failed (" + response.status + ")");
+  return response.json() as Promise<import("@/lib/types").MerkatoProduct>;
+}

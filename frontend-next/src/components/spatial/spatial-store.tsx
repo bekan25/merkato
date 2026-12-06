@@ -8,7 +8,7 @@ import {
   Heart, Languages, Menu, Minus, Plus, Search, ShieldCheck,
   ShoppingBag, Sparkles as SparklesIcon, Truck, X, Zap
 } from "lucide-react";
-import { Suspense, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { Group } from "three";
 
 export type SpatialProduct = {
@@ -233,7 +233,7 @@ export function SpatialStorefront({ products, isPreview = false }: { products: S
       setCart(restored);
       sessionStorage.setItem("merkato_cart", JSON.stringify(restored.map((line) => ({ productId: line.product.id, quantity: line.quantity }))));
     } catch {
-      sessionStorage.removeItem("merkato_cart");
+      // Keep the storefront usable when browser storage is unavailable or blocked.
     }
   }, [products]);
   return (
