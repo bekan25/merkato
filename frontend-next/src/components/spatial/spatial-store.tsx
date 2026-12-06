@@ -72,13 +72,13 @@ export function SpatialNavbar({ cartCount }: { cartCount: number }) {
           <a className="nav-link active" href="#discover">DISCOVER</a><a className="nav-link" href="#collections">COLLECTIONS</a><a className="nav-link" href="/shop">MARKET</a>
         </div>
         <div className="flex items-center gap-2">
-          <button className="nav-utility hidden sm:flex" aria-label="Language"><Languages size={15}/> EN <ChevronDown size={13}/></button>
-          <a href="/account" className="nav-avatar" aria-label="Your account">D</a>
+          <span className="nav-utility hidden sm:flex" aria-label="Current language: English"><Languages size={15}/> EN</span>
+          <a href="/account" className="nav-avatar" aria-label="Open your account">D</a>
           <a href="/cart" className="nav-cart" aria-label={`Cart with ${cartCount} items`}><ShoppingBag size={17}/><span>{cartCount}</span></a>
-          <button className="nav-menu md:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">{menuOpen ? <X/> : <Menu/>}</button>
+          <button className="nav-menu md:hidden" type="button" aria-expanded={menuOpen} aria-controls="merkato-mobile-navigation" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}>{menuOpen ? <X/> : <Menu/>}</button>
         </div>
       </nav>
-      <AnimatePresence>{menuOpen && <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="mobile-nav"><a href="#discover" onClick={() => setMenuOpen(false)}>Discover</a><a href="#collections" onClick={() => setMenuOpen(false)}>Collections</a><a href="/shop">Market</a><a href="/account">Account</a></motion.div>}</AnimatePresence>
+      <AnimatePresence>{menuOpen && <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} id="merkato-mobile-navigation" className="mobile-nav"><a href="#discover" onClick={() => setMenuOpen(false)}>Discover</a><a href="#collections" onClick={() => setMenuOpen(false)}>Collections</a><a href="/shop" onClick={() => setMenuOpen(false)}>Market</a><a href="/account" onClick={() => setMenuOpen(false)}>Account</a></motion.div>}</AnimatePresence>
     </header>
   );
 }
