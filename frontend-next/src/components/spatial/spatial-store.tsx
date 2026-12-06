@@ -72,13 +72,13 @@ export function SpatialNavbar({ cartCount }: { cartCount: number }) {
           <a className="nav-link active" href="#discover">DISCOVER</a><a className="nav-link" href="#collections">COLLECTIONS</a><a className="nav-link" href="/shop">MARKET</a>
         </div>
         <div className="flex items-center gap-2">
-          <button className="nav-utility hidden sm:flex" aria-label="Language"><Languages size={15}/> EN <ChevronDown size={13}/></button>
-          <a href="/account" className="nav-avatar" aria-label="Your account">D</a>
+          <span className="nav-utility hidden sm:flex" aria-label="Current language: English"><Languages size={15}/> EN</span>
+          <a href="/account" className="nav-avatar" aria-label="Open your account">D</a>
           <a href="/cart" className="nav-cart" aria-label={`Cart with ${cartCount} items`}><ShoppingBag size={17}/><span>{cartCount}</span></a>
-          <button className="nav-menu md:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">{menuOpen ? <X/> : <Menu/>}</button>
+          <button className="nav-menu md:hidden" type="button" aria-expanded={menuOpen} aria-controls="merkato-mobile-navigation" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}>{menuOpen ? <X/> : <Menu/>}</button>
         </div>
       </nav>
-      <AnimatePresence>{menuOpen && <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="mobile-nav"><a href="#discover" onClick={() => setMenuOpen(false)}>Discover</a><a href="#collections" onClick={() => setMenuOpen(false)}>Collections</a><a href="/shop">Market</a><a href="/account">Account</a></motion.div>}</AnimatePresence>
+      <AnimatePresence>{menuOpen && <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} id="merkato-mobile-navigation" className="mobile-nav"><a href="#discover" onClick={() => setMenuOpen(false)}>Discover</a><a href="#collections" onClick={() => setMenuOpen(false)}>Collections</a><a href="/shop" onClick={() => setMenuOpen(false)}>Market</a><a href="/account" onClick={() => setMenuOpen(false)}>Account</a></motion.div>}</AnimatePresence>
     </header>
   );
 }
@@ -89,14 +89,14 @@ export function HolographicHero({ onExplore }: { onExplore: () => void }) {
     <section id="home" className="spatial-hero">
       <div className="hero-orbit orbit-a"/><div className="hero-orbit orbit-b"/>
       <div className="hero-copy">
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }} className="eyebrow"><span className="live-pulse"/> THE NEXT DIMENSION OF LOCAL COMMERCE</motion.div>
-        <motion.h1 initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.85, delay: 0.1 }}>SHOP BEYOND<br/><span>THE ORDINARY.</span></motion.h1>
-        <p className="hero-description">A new perspective on discovery. Explore Ethiopia’s marketplace through a more human, more connected experience.</p>
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }} className="eyebrow"><span className="live-pulse"/> ETHIOPIAN FINDS. ONE MARKETPLACE.</motion.div>
+        <motion.h1 initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.85, delay: 0.1 }}>SHOP LOCAL.<br/><span>DISCOVER MORE.</span></motion.h1>
+        <p className="hero-description">Discover products from Ethiopian merchants. Explore local finds, compare product details and connect with sellers in one marketplace.</p>
         <div className="flex flex-wrap items-center gap-3 mt-8">
           <button className="primary-cta" onClick={onExplore}>Explore the market <ArrowDownRight size={17}/></button>
           <a href="/register" className="secondary-cta">Become a merchant <ArrowRight size={15}/></a>
         </div>
-        <div className="hero-proof"><span><ShieldCheck size={15}/> Trust-led marketplace</span><i/><span><Truck size={15}/> Delivery visibility</span><i/><span><Zap size={15}/> Local discovery</span></div>
+        <div className="hero-proof"><span><ShieldCheck size={15}/> Local marketplace</span><i/><span><Truck size={15}/> Seller information</span><i/><span><Zap size={15}/> Easy discovery</span></div>
       </div>
       <div className="hero-stage" aria-label="Interactive holographic 3D artwork">
         <div className="stage-label label-top"><span>01 / SPATIAL OBJECT</span><b>MERKATO / FORM</b></div>
@@ -108,7 +108,7 @@ export function HolographicHero({ onExplore }: { onExplore: () => void }) {
           <OrbitControls enablePan={false} enableZoom={false} rotateSpeed={0.65} />
         </Canvas></div>
         <div className="spec-card spec-one"><span>FORM FACTOR</span><strong>Fluid / 01</strong><small>Drag to explore</small></div>
-        <div className="spec-card spec-two"><span>MARKET SIGNAL</span><strong className="text-emerald-300">● Connected</strong><small>Local discovery layer</small></div>
+        <div className="spec-card spec-two"><span>DISCOVERY</span><strong className="text-emerald-300">Explore / Ethiopia</strong><small>Find products from local sellers</small></div>
         <div className="stage-label label-bottom"><span>ETHIOPIA · 09°01′N</span><b>EST. FOR WHAT’S NEXT</b></div>
       </div>
       <div className="hero-index"><span>SCROLL TO DISCOVER</span><span className="index-line"/></div>
@@ -242,11 +242,11 @@ export function SpatialStorefront({ products, isPreview = false }: { products: S
       <SpatialNavbar cartCount={cartCount}/>
       <HolographicHero onExplore={() => document.getElementById("discover")?.scrollIntoView({ behavior: "smooth" })}/>
       <section id="discover" className="discovery-section">
-        <div className="section-heading"><div><span className="eyebrow">01 — THE OPEN MARKET</span><h2>Find your <em>frequency.</em></h2><p>Objects, makers and ideas from across Ethiopia.</p></div><div className="market-status"><span className="live-pulse"/> {isPreview ? "CATALOGUE UNAVAILABLE" : "LIVE CATALOGUE"} <b>{products.length.toString().padStart(2, "0")} OBJECTS</b></div></div>
+        <div className="section-heading"><div><span className="eyebrow">01 — THE OPEN MARKET</span><h2>Discover local <em>favourites.</em></h2><p>Explore products and merchants across Ethiopia.</p></div><div className="market-status"><span className="live-pulse"/> {isPreview ? "CATALOGUE UNAVAILABLE" : "LIVE CATALOGUE"} <b>{products.length.toString().padStart(2, "0")} OBJECTS</b></div></div>
         <div className="discovery-toolbar"><div className="category-pills">{categories.map((category) => <button key={category} onClick={() => setActiveCategory(category)} className={activeCategory === category ? "active" : ""}>{category}</button>)}</div><span className="results-count">{visibleProducts.length} RESULTS <span>↘</span></span></div>
         {visibleProducts.length ? <div className="spatial-product-grid">{visibleProducts.map((product, index) => <BentoProductCard key={product.id} product={product} index={index} onAdd={addToCart} onQuickView={setQuickProduct}/>)}</div> : <div className="empty-results"><Search size={24}/><h3>{isPreview ? "Live catalogue temporarily unavailable." : "No matching products found."}</h3><p>{isPreview ? "We could not reach the live product service. Please try again shortly." : "Try another search phrase, mood or category."}</p><button onClick={() => { setQuery(""); setSubmittedQuery(""); setMood("All signals"); setActiveCategory("All"); }}>Reset discovery</button></div>}
       </section>
-      <section id="collections" className="collection-banner"><div><span className="eyebrow">02 — THE LOCAL ADVANTAGE</span><h2>Made here.<br/><em>Meant for everywhere.</em></h2><p>Discover local merchants, explore new categories and support the people shaping tomorrow’s Ethiopian marketplace.</p><a href="/register">Open your store <ArrowUpRightIcon/></a></div><div className="collection-art"><div className="collection-ring"/><span>ETHIOPIA</span><b>∞</b><small>LOCAL / GLOBAL</small></div></section>
+      <section id="collections" className="collection-banner"><div><span className="eyebrow">02 — THE LOCAL ADVANTAGE</span><h2>Local sellers.<br/><em>More ways to discover.</em></h2><p>Find independent merchants, browse available products and support businesses across Ethiopia.</p><a href="/register">Open your store <ArrowUpRightIcon/></a></div><div className="collection-art"><div className="collection-ring"/><span>ETHIOPIA</span><b>∞</b><small>LOCAL / GLOBAL</small></div></section>
       <footer className="spatial-footer"><a className="spatial-brand" href="#home"><span className="brand-glyph">M</span><span>MERKATO<span className="brand-dot">.</span><small>SPATIAL COMMERCE</small></span></a><span>BUILT FOR THE NEXT CHAPTER OF ETHIOPIAN COMMERCE.</span><span>© {new Date().getFullYear()} MERKATO</span></footer>
       <NeuralSearchDock query={query} setQuery={setQuery} mood={mood} setMood={setMood} onSearch={() => setSubmittedQuery(query.trim())}/>
       <button className="floating-cart" onClick={() => setCartOpen(true)} aria-label={`Open cart, ${cartCount} items`}><ShoppingBag size={19}/><span>{cartCount}</span></button>
