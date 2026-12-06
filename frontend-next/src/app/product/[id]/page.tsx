@@ -10,7 +10,7 @@ export default async function ProductDetailPage({params}:{params:Promise<{id:str
  const {id}=await params;const productId=Number(id);
  if(!Number.isSafeInteger(productId)||productId<1)notFound();
  let product:MerkatoProduct|undefined;let unavailable=false;
- try{const result=await getProducts();product=(result.items||[]).find(p=>p.id===productId);}catch{unavailable=true;}
+ try{const result=await getProducts({limit:100});product=(result.items||[]).find(p=>p.id===productId);}catch{unavailable=true;}
  if(!product&&!unavailable)notFound();
  return <main className="min-h-screen bg-[#f5f7f1] text-[#173d2d]">
   <header className="sticky top-0 z-20 border-b border-white/10 bg-[#082f28]/95 text-white backdrop-blur-xl"><div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4"><Link href="/" className="text-2xl font-black tracking-tight">MERKATO<span className="text-[#d5ad61]">.</span></Link><nav className="flex items-center gap-4 text-sm"><Link href="/shop" className="text-white/75 hover:text-white">Shop</Link><Link href="/cart" className="rounded-full bg-[#a0ffe3] px-4 py-2 font-bold text-[#062f28]">Cart</Link></nav></div></header>
