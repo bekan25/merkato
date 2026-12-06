@@ -48,3 +48,48 @@
  .admin-workspace-link>span{width:20px;height:20px}
  .admin-workspace-content{height:calc(100dvh - 92px)}
 }
+
+
+/* MERKATO homepage refresh: balanced hero, clearer discovery and compact screens. */
+.spatial-hero{min-height:clamp(520px,calc(100svh - 104px),650px);padding-top:48px;padding-bottom:48px;gap:clamp(12px,2vw,30px)}
+.hero-copy h1{max-width:690px;font-size:clamp(54px,5.7vw,82px);line-height:1.015;letter-spacing:-.068em;margin:22px 0 17px}
+.hero-description{max-width:455px;font-size:14px;line-height:1.75}
+.hero-proof{margin-top:26px;gap:11px;font-size:9px}
+.hero-stage{min-height:420px}
+.stage-canvas{height:420px;max-width:500px}
+.spec-two{right:1%;bottom:17%}
+.discovery-section{padding-top:66px}
+.section-heading h2{max-width:720px}
+.neural-dock-wrap{width:min(720px,calc(100% - 36px))}
+.spatial-nav-wrap{padding-top:12px;padding-bottom:12px}
+.spatial-nav{min-height:58px}
+.nav-link{font-weight:700}
+.primary-cta:focus-visible,.secondary-cta:focus-visible,.nav-link:focus-visible,.nav-cart:focus-visible,.nav-menu:focus-visible,.category-pills button:focus-visible,.dock-form button:focus-visible{outline:2px solid #a1ffe3;outline-offset:3px}
+@media(max-height:780px) and (min-width:701px){
+ .spatial-hero{min-height:520px;padding-top:34px;padding-bottom:34px}
+ .hero-stage{min-height:390px}
+ .stage-canvas{height:390px}
+ .hero-proof{margin-top:20px}
+}
+@media(max-width:1000px) and (min-width:701px){
+ .spatial-hero{min-height:560px;grid-template-columns:1fr .9fr;padding-left:5%;padding-right:5%}
+ .hero-copy h1{font-size:clamp(48px,6vw,66px)}
+ .stage-canvas{height:390px}
+}
+@media(max-width:700px){
+ .spatial-nav-wrap{padding:9px 12px}
+ .spatial-hero{padding:40px 20px 30px;min-height:0;gap:0}
+ .hero-copy h1{font-size:clamp(44px,11.5vw,66px);line-height:1.02;margin:18px 0 14px}
+ .hero-description{max-width:560px;font-size:13px;line-height:1.7}
+ .hero-proof{margin-top:20px;gap:9px;font-size:8px}
+ .hero-stage{min-height:300px;margin-top:4px}
+ .stage-canvas{height:300px}
+ .stage-label{font-size:7px}
+ .spec-card{min-width:112px;padding:9px 10px}
+ .spec-card strong{font-size:10px}
+ .discovery-section{padding-top:42px}
+ .neural-dock-wrap{width:calc(100% - 20px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .live-pulse{animation:none}
+}
