@@ -8,7 +8,7 @@ import {
   Heart, Languages, Menu, Minus, Plus, Search, ShieldCheck,
   ShoppingBag, Sparkles as SparklesIcon, Truck, X, Zap
 } from "lucide-react";
-import { Suspense, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { Group } from "three";
 
 export type SpatialProduct = {
