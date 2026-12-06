@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, BadgeCheck, ShieldCheck } from "lucide-react";
 import type { AuthUser, MerkatoRole } from "@/lib/types";
 
 type AuthResponse = AuthUser & { token: string; role: string | number };
-const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "/api").replace(/\\/$/, "");
+const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "/api").replace(/\/$/, "");
 const roles: MerkatoRole[] = ["BUYER", "MERCHANT", "COURIER", "INSPECTOR", "ARBITER", "ADMIN"];
 function normalizeRole(role: string | number): MerkatoRole {
   if (typeof role === "number") return roles[role] || "BUYER";
@@ -34,7 +34,7 @@ export function AuthForm({ initialMode = "login" }: { initialMode?: "login" | "r
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError("");
-    if (!adminMode && (!/^\\d{4,8}$/.test(pin) || (mode === "register" && pin.length < 6))) {
+    if (!adminMode && (!/^\d{4,8}$/.test(pin) || (mode === "register" && pin.length < 6))) {
       setError(mode === "register" ? "PIN must contain 6 to 8 digits." : "PIN must contain 4 to 8 digits."); return;
     }
     setLoading(true);
@@ -96,7 +96,7 @@ export function AuthForm({ initialMode = "login" }: { initialMode?: "login" | "r
               <>
                 {mode === "register" && <label className={labelClass}>Full name<input required autoComplete="name" value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="Your full name" className={fieldClass}/></label>}
                 <label className={labelClass}>Phone number<input required autoComplete="tel" inputMode="tel" value={phoneNumber} onChange={e=>setPhoneNumber(e.target.value)} placeholder="09XXXXXXXX" className={fieldClass}/></label>
-                <label className={labelClass}>PIN<input required type="password" inputMode="numeric" autoComplete={mode === "register" ? "new-password" : "current-password"} minLength={mode === "register" ? 6 : 4} maxLength={8} value={pin} onChange={e=>setPin(e.target.value.replace(/\\D/g,"").slice(0,8))} placeholder={mode === "register" ? "6–8 digit PIN" : "Your PIN"} className={fieldClass}/></label>
+                <label className={labelClass}>PIN<input required type="password" inputMode="numeric" autoComplete={mode === "register" ? "new-password" : "current-password"} minLength={mode === "register" ? 6 : 4} maxLength={8} value={pin} onChange={e=>setPin(e.target.value.replace(/\D/g,"").slice(0,8))} placeholder={mode === "register" ? "6–8 digit PIN" : "Your PIN"} className={fieldClass}/></label>
                 {mode === "register" && <label className={labelClass}>I want to join as<select value={role} onChange={e=>setRole(e.target.value as "BUYER"|"MERCHANT")} className={fieldClass}><option value="BUYER">Buyer — discover and shop</option><option value="MERCHANT">Merchant — list my products</option></select></label>}
               </>
             )}
