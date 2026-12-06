@@ -10,7 +10,7 @@ export default function ProductCartAction({product}:{product:MerkatoProduct}){
  function add(){
   try{
    const raw=sessionStorage.getItem("merkato_cart")||"[]";const saved=JSON.parse(raw);
-   const lines:Array<{productId:number;quantity:number}>=Array.isArray(saved)?saved:[];
+   const lines:Array<{productId:number;quantity:number}>=Array.isArray(saved)?saved.filter((line)=>Number.isSafeInteger(line?.productId)&&line.productId>0&&Number.isSafeInteger(line?.quantity)&&line.quantity>0):[];
    const current=lines.find(x=>x.productId===product.id);const nextQuantity=(current?.quantity||0)+quantity;
    if(stock!==undefined&&nextQuantity>stock){setMessage("Only "+stock+" unit(s) are available.");return;}
    const next=current?lines.map(x=>x.productId===product.id?{...x,quantity:nextQuantity}:x):[...lines,{productId:product.id,quantity}];
