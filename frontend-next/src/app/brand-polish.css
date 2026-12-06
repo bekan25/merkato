@@ -1,0 +1,56 @@
+/* MERKATO shared visual system: consistent polish across storefront and workspaces. */
+:root {
+  --merkato-forest: #082f28;
+  --merkato-forest-deep: #061f1b;
+  --merkato-cream: #f5f7f1;
+  --merkato-gold: #d5ad61;
+  --merkato-mint: #8fffe0;
+  --merkato-ink: #18392e;
+  --merkato-muted: #64736d;
+}
+html { text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+body { min-width: 320px; }
+a, button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 3px solid var(--merkato-gold);
+  outline-offset: 3px;
+}
+:where(input, select, textarea) {
+  accent-color: var(--merkato-forest);
+}
+:where(img, video) { max-width: 100%; }
+::selection { background: #d5ad61; color: #082f28; }
+
+/* Operational pages share a calm, readable surface and consistent card depth. */
+main:not(.spatial-shell) {
+  min-height: 100svh;
+}
+main:not(.spatial-shell) article.rounded-2xl.border.bg-white,
+main:not(.spatial-shell) section.rounded-2xl.border.bg-white,
+main:not(.spatial-shell) aside.rounded-3xl.border.bg-white {
+  border-color: rgba(8, 47, 40, .11);
+  box-shadow: 0 10px 30px rgba(8, 47, 40, .045);
+}
+main:not(.spatial-shell) :where(input, select, textarea):focus {
+  border-color: var(--merkato-forest);
+  box-shadow: 0 0 0 3px rgba(8, 47, 40, .09);
+  outline: none;
+}
+main:not(.spatial-shell) table tbody tr {
+  transition: background-color .16s ease;
+}
+main:not(.spatial-shell) table tbody tr:hover {
+  background: rgba(8, 47, 40, .025);
+}
+@media (max-width: 640px) {
+  main:not(.spatial-shell) h1 { overflow-wrap: anywhere; }
+  main:not(.spatial-shell) table { font-size: .8125rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
