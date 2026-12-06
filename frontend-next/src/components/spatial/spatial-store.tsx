@@ -149,8 +149,8 @@ export function NeuralSearchDock({ query, setQuery, mood, setMood, onSearch }: {
   return (
     <div className="neural-dock-wrap">
       <AnimatePresence>{moodsOpen && <motion.div initial={{ opacity: 0, y: 12, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12 }} className="mood-menu">{moods.map((item) => <button key={item} className={mood === item ? "selected" : ""} onClick={() => { setMood(item); setMoodsOpen(false); }}><SparklesIcon size={14}/>{item}{mood === item && <Check size={14}/>}</button>)}</motion.div>}</AnimatePresence>
-      <div className="neural-dock"><div className="dock-signal"><AudioWaveform size={17}/><span>AI CONCIERGE</span></div><form className="dock-form" onSubmit={(event) => { event.preventDefault(); onSearch(); }}><input aria-label="Describe what you want" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Describe the feeling. Find the thing…"/><button aria-label="Search marketplace" type="submit"><Search size={18}/></button></form><button className="mood-trigger" onClick={() => setMoodsOpen(!moodsOpen)}><SparklesIcon size={15}/><span>{mood}</span><ChevronDown size={13}/></button></div>
-      <p className="dock-caption">NATURAL LANGUAGE DISCOVERY <span>·</span> MARKETPLACE SEARCH</p>
+      <div className="neural-dock"><div className="dock-signal"><AudioWaveform size={17}/><span>MARKET SEARCH</span></div><form className="dock-form" onSubmit={(event) => { event.preventDefault(); onSearch(); }}><input aria-label="Describe what you want" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search products, brands or locations…"/><button aria-label="Search marketplace" type="submit"><Search size={18}/></button></form><button className="mood-trigger" onClick={() => setMoodsOpen(!moodsOpen)}><SparklesIcon size={15}/><span>{mood}</span><ChevronDown size={13}/></button></div>
+      <p className="dock-caption">PRODUCT DISCOVERY <span>·</span> MARKETPLACE SEARCH</p>
     </div>
   );
 }
@@ -189,25 +189,62 @@ export function SpatialStorefront({ products, isPreview = false }: { products: S
     return matchesQuery && matchesCategory && matchesMood;
   }), [products, submittedQuery, activeCategory, mood]);
   const addToCart = (product: SpatialProduct) => {
-    setCart((current) => {
-      const existing = current.find((line) => line.product.id === product.id);
-      return existing ? current.map((line) => line.product.id === product.id ? { ...line, quantity: line.quantity + 1 } : line) : [...current, { product, quantity: 1 }];
-    });
+    const existing = cart.find((line) => line.product.id === product.id);
+    const nextQuantity = (existing?.quantity ?? 0) + 1;
+    if (product.stockQuantity !== undefined && nextQuantity > product.stockQuantity) {
+      setNotice(`Only ${product.stockQuantity} unit(s) are currently available.`);
+      window.setTimeout(() => setNotice(""), 2600);
+      return;
+    }
+    const next = existing
+      ? cart.map((line) => line.product.id === product.id ? { ...line, quantity: nextQuantity } : line)
+      : [...cart, { product, quantity: 1 }];
+    setCart(next);
+    try {
+      sessionStorage.setItem("merkato_cart", JSON.stringify(next.map((line) => ({ productId: line.product.id, quantity: line.quantity }))));
+    } catch { /* The in-memory cart remains usable if browser storage is unavailable. */ }
     setNotice(`${product.name} added to your cart`);
     setCartOpen(true);
     window.setTimeout(() => setNotice(""), 2600);
   };
-  const quantityChange = (id: number, delta: number) => setCart((current) => current.map((line) => line.product.id === id ? { ...line, quantity: line.quantity + delta } : line).filter((line) => line.quantity > 0));
+  const quantityChange = (id: number, delta: number) => {
+    const line = cart.find((item) => item.product.id === id);
+    if (!line) return;
+    const nextQuantity = line.quantity + delta;
+    if (delta > 0 && line.product.stockQuantity !== undefined && nextQuantity > line.product.stockQuantity) return;
+    const next = cart.map((item) => item.product.id === id ? { ...item, quantity: nextQuantity } : item).filter((item) => item.quantity > 0);
+    setCart(next);
+    try {
+      sessionStorage.setItem("merkato_cart", JSON.stringify(next.map((item) => ({ productId: item.product.id, quantity: item.quantity }))));
+    } catch { /* The in-memory cart remains usable if browser storage is unavailable. */ }
+  };
   const cartCount = cart.reduce((sum, line) => sum + line.quantity, 0);
+  useEffect(() => {
+    if (!products.length) return;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem("merkato_cart") || "[]");
+      if (!Array.isArray(saved)) return;
+      const restored = saved.flatMap((line: { productId?: number; quantity?: number }) => {
+        const product = products.find((item) => item.id === line.productId);
+        if (!product || !Number.isInteger(line.quantity) || !line.quantity || line.quantity < 1) return [];
+        const quantity = product.stockQuantity === undefined ? line.quantity : Math.min(line.quantity, product.stockQuantity);
+        return quantity > 0 ? [{ product, quantity }] : [];
+      });
+      setCart(restored);
+      sessionStorage.setItem("merkato_cart", JSON.stringify(restored.map((line) => ({ productId: line.product.id, quantity: line.quantity }))));
+    } catch {
+      sessionStorage.removeItem("merkato_cart");
+    }
+  }, [products]);
   return (
     <main className="spatial-shell" data-mood={mood === "All signals" ? "all" : mood.toLowerCase().replaceAll(" ", "-")}>
       <div className="ambient ambient-a"/><div className="ambient ambient-b"/><div className="ambient ambient-c"/>
       <SpatialNavbar cartCount={cartCount}/>
       <HolographicHero onExplore={() => document.getElementById("discover")?.scrollIntoView({ behavior: "smooth" })}/>
       <section id="discover" className="discovery-section">
-        <div className="section-heading"><div><span className="eyebrow">01 — THE OPEN MARKET</span><h2>Find your <em>frequency.</em></h2><p>Objects, makers and ideas from across Ethiopia.</p></div><div className="market-status"><span className="live-pulse"/> {isPreview ? "PREVIEW CATALOGUE" : "LIVE CATALOGUE"} <b>{products.length.toString().padStart(2, "0")} OBJECTS</b></div></div>
+        <div className="section-heading"><div><span className="eyebrow">01 — THE OPEN MARKET</span><h2>Find your <em>frequency.</em></h2><p>Objects, makers and ideas from across Ethiopia.</p></div><div className="market-status"><span className="live-pulse"/> {isPreview ? "CATALOGUE UNAVAILABLE" : "LIVE CATALOGUE"} <b>{products.length.toString().padStart(2, "0")} OBJECTS</b></div></div>
         <div className="discovery-toolbar"><div className="category-pills">{categories.map((category) => <button key={category} onClick={() => setActiveCategory(category)} className={activeCategory === category ? "active" : ""}>{category}</button>)}</div><span className="results-count">{visibleProducts.length} RESULTS <span>↘</span></span></div>
-        {visibleProducts.length ? <div className="spatial-product-grid">{visibleProducts.map((product, index) => <BentoProductCard key={product.id} product={product} index={index} onAdd={addToCart} onQuickView={setQuickProduct}/>)}</div> : <div className="empty-results"><Search size={24}/><h3>No matching objects found.</h3><p>Try another phrase, mood or category.</p><button onClick={() => { setQuery(""); setSubmittedQuery(""); setMood("All signals"); setActiveCategory("All"); }}>Reset discovery</button></div>}
+        {visibleProducts.length ? <div className="spatial-product-grid">{visibleProducts.map((product, index) => <BentoProductCard key={product.id} product={product} index={index} onAdd={addToCart} onQuickView={setQuickProduct}/>)}</div> : <div className="empty-results"><Search size={24}/><h3>{isPreview ? "Live catalogue temporarily unavailable." : "No matching products found."}</h3><p>{isPreview ? "We could not reach the live product service. Please try again shortly." : "Try another search phrase, mood or category."}</p><button onClick={() => { setQuery(""); setSubmittedQuery(""); setMood("All signals"); setActiveCategory("All"); }}>Reset discovery</button></div>}
       </section>
       <section id="collections" className="collection-banner"><div><span className="eyebrow">02 — THE LOCAL ADVANTAGE</span><h2>Made here.<br/><em>Meant for everywhere.</em></h2><p>Discover local merchants, explore new categories and support the people shaping tomorrow’s Ethiopian marketplace.</p><a href="/register">Open your store <ArrowUpRightIcon/></a></div><div className="collection-art"><div className="collection-ring"/><span>ETHIOPIA</span><b>∞</b><small>LOCAL / GLOBAL</small></div></section>
       <footer className="spatial-footer"><a className="spatial-brand" href="#home"><span className="brand-glyph">M</span><span>MERKATO<span className="brand-dot">.</span><small>SPATIAL COMMERCE</small></span></a><span>BUILT FOR THE NEXT CHAPTER OF ETHIOPIAN COMMERCE.</span><span>© {new Date().getFullYear()} MERKATO</span></footer>
